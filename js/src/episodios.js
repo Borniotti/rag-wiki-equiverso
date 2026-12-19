@@ -1,13 +1,13 @@
 // Ordem cronológica dos episódios do Equiverso: Equinócio (eq) -> Só Assim (sa) ->
-// X da Questão (xdq). "xdq-09-5" é um vídeo extra entre os episódios 9 e 10.
+// X da Questão (xdq) -> Ultra! (ul). "xdq-09-5" é um vídeo extra entre os episódios 9 e 10.
 // É a "regra de nível" que a wiki passa ao motor: com ela, a busca sabe se um trecho
 // é spoiler para quem parou num episódio. Outro projeto pode trocar por outra regra
 // (capítulos de um livro, datas, versões de um produto...).
 
-const ORDEM = { eq: 0, sa: 1, xdq: 2 }
-const NOMES = { eq: "Eq", sa: "SA", xdq: "XdQ" }
-export const CODIGO = /^(eq|sa|xdq)-(\d{2})(?:-(\d))?$/
-const CODIGO_NO_TEXTO = /\b(eq|sa|xdq)-\d{2}(?:-\d)?\b/g
+const ORDEM = { eq: 0, sa: 1, xdq: 2, ul: 3 }
+const NOMES = { eq: "Eq", sa: "SA", xdq: "XdQ", ul: "Ultra" }
+export const CODIGO = /^(eq|sa|xdq|ul)-(\d{2})(?:-(\d))?$/
+const CODIGO_NO_TEXTO = /\b(eq|sa|xdq|ul)-\d{2}(?:-\d)?\b/g
 
 /** Número comparável de um código de episódio ("xdq-09-5" -> 20095). */
 export function posicao(codigo) {
@@ -52,22 +52,22 @@ export function liberadoAte(ate) {
 // citam o episódio e, com mais peso, com a página do próprio episódio. Sem isso, "ep",
 // "38", "x" e "questão" seriam palavras soltas que quase nenhum trecho tem.
 
-const TEMPORADA = String.raw`(xdq|x\s*d[ae]\s*questao|eq|equinocio|sa|so\s*assim)`
+const TEMPORADA = String.raw`(xdq|x\s*d[ae]\s*questao|eq|equinocio|sa|so\s*assim|ultra|ul)`
 const NUMERO = String.raw`(\d{1,2})(?:[.,](\d))?`
 const EP = String.raw`(?:ep(?:isodio)?s?\.?|capitulo)`
 const PADROES = [
   // "xdq 38", "x da questao ep 38", "equinocio, episodio 5"
-  new RegExp(String.raw`\b${TEMPORADA}\s*[,:-]?\s*(?:${EP}\s*)?(?:n[.ºo°]?\s*)?${NUMERO}\b`, "g"),
+  new RegExp(String.raw`\b${TEMPORADA}\s*[!,:-]{0,2}\s*(?:${EP}\s*)?(?:n[.ºo°]?\s*)?${NUMERO}\b`, "g"),
   // "ep 38 de x da questao", "episodio 5 do equinocio", "ep 2 da temporada so assim"
   new RegExp(String.raw`\b${EP}\s*(?:n[.ºo°]?\s*)?${NUMERO}\s*(?:d[aeo]s?\s+)?(?:temporada\s+)?${TEMPORADA}\b`, "g"),
 ]
 const SO_NUMERO = new RegExp(String.raw`\b${EP}\s*(?:n[.ºo°]?\s*)?${NUMERO}\b`, "g")
-const PREFIXO = (nome) => (nome.startsWith("x") ? "xdq" : nome.startsWith("e") ? "eq" : "sa")
+const PREFIXO = (nome) => (nome.startsWith("x") ? "xdq" : nome.startsWith("e") ? "eq" : nome.startsWith("u") ? "ul" : "sa")
 const montar = (prefixo, n, d) => `${prefixo}-${String(Number(n)).padStart(2, "0")}${d ? "-" + d : ""}`
 
 /**
  * Acha os episódios mencionados numa pergunta. Devolve `{ texto, termos }`: o texto sem
- * as menções e os termos especiais ("@xdq-38"). "ep 38" sem temporada vira as três
+ * as menções e os termos especiais ("@xdq-38"). "ep 38" sem temporada vira todas as
  * possibilidades; a busca ignora as que não existem na wiki.
  */
 export function lerPergunta(pergunta) {

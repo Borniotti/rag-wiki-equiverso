@@ -23,7 +23,7 @@ from .texto import limpar_markdown
 TAMANHO_MAXIMO = 1400  # caracteres por trecho; cabe folgado no contexto e mantém o foco
 _FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 _TITULO_SECAO = re.compile(r"^(#{2,3})\s+(.*)$", re.MULTILINE)
-_MARCA_FICHA = re.compile(r"\{((?:eq|sa|xdq)-\d{2}(?:-\d)?)\}")
+_MARCA_FICHA = re.compile(r"\{((?:eq|sa|xdq|ul)-\d{2}(?:-\d)?)\}")
 SECOES_IGNORADAS = {"navegação", "momentos marcantes"}  # só links e minutagens
 
 

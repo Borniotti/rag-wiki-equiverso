@@ -224,3 +224,11 @@ def test_episodio_na_pergunta():
 def test_pergunta_com_episodio_acha_a_pagina_dele(indice):
     resultados = indice.buscar("o que aconteceu no ep 2 de x da questao", k=3)
     assert any(r.trecho.pagina.endswith("xdq-02") for r in resultados)
+
+
+def test_ultra_vem_depois_de_xdq():
+    from rag_equiverso.episodios import ler_pergunta
+
+    assert ler_pergunta("o que houve no ep 3 de Ultra!?")[1] == ["@ul-03"]
+    assert ler_pergunta("Ultra! ep 2")[1] == ["@ul-02"]
+    assert ler_pergunta("Quando estreia Ultra!?")[1] == []

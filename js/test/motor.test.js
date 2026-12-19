@@ -343,3 +343,14 @@ test("lixo que também é JSON (\"-2.1e4\") não vale como resposta, e o gerador
   assert.equal(r.saida.busca, "Krave")
   assert.equal(n, 2)
 })
+
+test("Ultra! vem depois de X da Questão e é entendido na pergunta", () => {
+  assert.ok(episodios.posicao("ul-00") > episodios.posicao("xdq-99"))
+  assert.equal(episodios.rotulo("ul-01"), "Ultra 1")
+  assert.deepEqual(episodios.citacoes("([[ul-01|Ultra 1]], [[xdq-42|XdQ 42]])"), ["xdq-42", "ul-01"])
+  assert.equal(episodios.liberadoAte("xdq-42")({ e: "ul-01" }), false)
+  assert.equal(episodios.liberadoAte("ul-01")({ e: "ul-01" }), true)
+  assert.deepEqual(episodios.lerPergunta("o que houve no ep 3 de Ultra!?").termos, ["@ul-03"])
+  assert.deepEqual(episodios.lerPergunta("Ultra! ep 2").termos, ["@ul-02"])
+  assert.deepEqual(episodios.lerPergunta("Quando estreia Ultra!?").termos, [])
+})

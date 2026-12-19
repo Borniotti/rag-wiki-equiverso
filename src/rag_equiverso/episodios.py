@@ -11,9 +11,9 @@ from __future__ import annotations
 import re
 from functools import total_ordering
 
-ORDEM_TEMPORADAS = {"eq": 0, "sa": 1, "xdq": 2}
-NOMES = {"eq": "Eq", "sa": "SA", "xdq": "XdQ"}
-_CODIGO = re.compile(r"\b(eq|sa|xdq)-(\d{2})(?:-(\d))?\b")
+ORDEM_TEMPORADAS = {"eq": 0, "sa": 1, "xdq": 2, "ul": 3}
+NOMES = {"eq": "Eq", "sa": "SA", "xdq": "XdQ", "ul": "Ultra"}
+_CODIGO = re.compile(r"\b(eq|sa|xdq|ul)-(\d{2})(?:-(\d))?\b")
 
 
 @total_ordering
@@ -76,19 +76,19 @@ def citacoes_em(texto: str) -> list[Episodio]:
 # episódio e, com mais peso, com a página do próprio episódio. Mesma regra do
 # lerPergunta/termosExtras do motor em JavaScript (js/src/episodios.js).
 
-_TEMPORADA = r"(xdq|x\s*d[ae]\s*questao|eq|equinocio|sa|so\s*assim)"
+_TEMPORADA = r"(xdq|x\s*d[ae]\s*questao|eq|equinocio|sa|so\s*assim|ultra|ul)"
 _NUMERO = r"(\d{1,2})(?:[.,](\d))?"
 _EP = r"(?:ep(?:isodio)?s?\.?|capitulo)"
 _NUM = r"(?:n[.ºo°]?\s*)?"
 _PADROES = [
-    re.compile(rf"\b{_TEMPORADA}\s*[,:-]?\s*(?:{_EP}\s*)?{_NUM}{_NUMERO}\b"),
+    re.compile(rf"\b{_TEMPORADA}\s*[!,:-]{{0,2}}\s*(?:{_EP}\s*)?{_NUM}{_NUMERO}\b"),
     re.compile(rf"\b{_EP}\s*{_NUM}{_NUMERO}\s*(?:d[aeo]s?\s+)?(?:temporada\s+)?{_TEMPORADA}\b"),
 ]
 _SO_NUMERO = re.compile(rf"\b{_EP}\s*{_NUM}{_NUMERO}\b")
 
 
 def _prefixo(nome: str) -> str:
-    return "xdq" if nome.startswith("x") else "eq" if nome.startswith("e") else "sa"
+    return "xdq" if nome.startswith("x") else "eq" if nome.startswith("e") else "ul" if nome.startswith("u") else "sa"
 
 
 def _montar(prefixo: str, n: str, d: str | None) -> str:
